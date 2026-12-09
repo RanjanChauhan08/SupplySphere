@@ -1,0 +1,12 @@
+node_modules
+dist
+.next
+coverage
+reports
+playwright-report
+test-results
+package-lock.json
+storage
+next-env.d.ts
+*.md
+openapi.yaml

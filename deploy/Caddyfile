@@ -1,0 +1,9 @@
+# Reverse proxy with automatic HTTPS (Let's Encrypt). Replace the two hostnames with your own DNS names pointing at the VM.
+supplysphere.example.com {
+	encode gzip
+	reverse_proxy web:3000
+}
+api.supplysphere.example.com {
+	encode gzip
+	reverse_proxy api:4000
+}

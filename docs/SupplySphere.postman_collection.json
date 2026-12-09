@@ -1,0 +1,1888 @@
+{
+  "info": {
+    "name": "SupplySphere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4800/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "POST /auth/login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Sign in (finance officers get an MFA challenge). Allowed: anyone. Errors: 401.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"proc1@supplysphere.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /me",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "me"
+          ]
+        },
+        "description": "Current user. Allowed: any signed-in user. Errors: 401."
+      }
+    },
+    {
+      "name": "GET /audit",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/audit",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "audit"
+          ]
+        },
+        "description": "Audit trail (?entityType). Allowed: finance. Errors: 403."
+      }
+    },
+    {
+      "name": "POST /jobs/{name}/run",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/jobs/{name}/run",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "jobs",
+            ":name",
+            "run"
+          ]
+        },
+        "description": "Run low-stock-scan, release-orphan-reservations or retry-shipments now. Allowed: finance. Errors: 403.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /warehouses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/warehouses",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "warehouses"
+          ]
+        },
+        "description": "Warehouses (operators see only their assigned ones). Allowed: any signed-in user. Errors: 401."
+      }
+    },
+    {
+      "name": "GET /units",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/units",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "units"
+          ]
+        },
+        "description": "Units with dimension and factor. Allowed: any signed-in user. Errors: 401."
+      }
+    },
+    {
+      "name": "GET /units/convert",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/units/convert",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "units",
+            "convert"
+          ]
+        },
+        "description": "Convert a quantity (?qty&from&to). Mass to volume is refused. Allowed: any signed-in user. Errors: 422 UNIT_MISMATCH."
+      }
+    },
+    {
+      "name": "GET /suppliers",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/suppliers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "suppliers"
+          ]
+        },
+        "description": "Suppliers (?q). Allowed: internal roles. Errors: 403."
+      }
+    },
+    {
+      "name": "POST /suppliers",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/suppliers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "suppliers"
+          ]
+        },
+        "description": "Create a supplier. Allowed: procurement. Errors: 409 DUPLICATE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"NEWCO\",\n  \"name\": \"NewCo Ltd\",\n  \"email\": \"orders@newco.test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /suppliers/{id}/suspend",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/suppliers/{id}/suspend",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "suppliers",
+            ":id",
+            "suspend"
+          ]
+        },
+        "description": "Suspend a supplier (no new POs). Allowed: procurement. Errors: 404.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /suppliers/{id}/activate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/suppliers/{id}/activate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "suppliers",
+            ":id",
+            "activate"
+          ]
+        },
+        "description": "Re-activate a supplier. Allowed: procurement. Errors: 404.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /items",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "items"
+          ]
+        },
+        "description": "Items with released stock (?q&kind). Allowed: internal roles. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /items/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/items/{id}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "items",
+            ":id"
+          ]
+        },
+        "description": "Item detail. Allowed: internal roles. Errors: 404."
+      }
+    },
+    {
+      "name": "POST /items",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "items"
+          ]
+        },
+        "description": "Create an item. Allowed: procurement. Errors: 409 DUPLICATE_SKU.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"NUT-M8\",\n  \"name\": \"Nut M8\",\n  \"kind\": \"raw\",\n  \"baseUnit\": \"pcs\",\n  \"unitCost\": 1.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PATCH /items/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/items/{id}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "items",
+            ":id"
+          ]
+        },
+        "description": "Edit an item (unknown fields rejected). Allowed: procurement. Errors: 404.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reorderPoint\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /imports/items",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/imports/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "imports",
+            "items"
+          ]
+        },
+        "description": "Import items from CSV text; all-or-nothing with per-row errors. Allowed: procurement. Errors: 422 IMPORT_ERRORS.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"csv\": \"sku,name,kind,baseUnit,unitCost\\\\nNUT-M10,Nut M10,raw,pcs,2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /exports/stock.csv",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/exports/stock.csv",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "exports",
+            "stock.csv"
+          ]
+        },
+        "description": "Stock as CSV (formula injection neutralised). Allowed: inventory roles. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /purchase-orders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders"
+          ]
+        },
+        "description": "Purchase orders (?status; suppliers see only their own). Allowed: procurement / supplier / finance. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /purchase-orders/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders/{id}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders",
+            ":id"
+          ]
+        },
+        "description": "PO with lines and receipts (foreign POs are 404). Allowed: procurement / supplier. Errors: 404."
+      }
+    },
+    {
+      "name": "POST /purchase-orders",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders"
+          ]
+        },
+        "description": "Create a draft PO. Needs an Idempotency-Key. Allowed: procurement. Errors: 422.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"supplierId\": \"<supplier id>\",\n  \"lines\": [\n    {\n      \"itemId\": \"<item id>\",\n      \"qty\": 100,\n      \"unit\": \"kg\",\n      \"unitPrice\": 12\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /purchase-orders/{id}/submit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders/{id}/submit",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders",
+            ":id",
+            "submit"
+          ]
+        },
+        "description": "Submit for approval. Allowed: procurement. Errors: 409 INVALID_TRANSITION.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /purchase-orders/{id}/approve",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders/{id}/approve",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders",
+            ":id",
+            "approve"
+          ]
+        },
+        "description": "Approve. Totals above the limit need finance. Allowed: procurement / finance. Errors: 403 APPROVAL_LIMIT_EXCEEDED.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /purchase-orders/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders/{id}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders",
+            ":id",
+            "cancel"
+          ]
+        },
+        "description": "Cancel (not after receipts). Allowed: procurement. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /purchase-orders/{id}/close",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders/{id}/close",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders",
+            ":id",
+            "close"
+          ]
+        },
+        "description": "Close a part-received PO. Allowed: procurement. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /purchase-orders/{id}/acknowledge",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders/{id}/acknowledge",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders",
+            ":id",
+            "acknowledge"
+          ]
+        },
+        "description": "Supplier acknowledges its own PO. Allowed: supplier. Errors: 404.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"supplierRef\": \"ACME-1042\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /purchase-orders/{id}/notify-supplier",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/purchase-orders/{id}/notify-supplier",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "purchase-orders",
+            ":id",
+            "notify-supplier"
+          ]
+        },
+        "description": "Re-send the supplier notification (idempotent). Allowed: procurement. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /goods-receipts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/goods-receipts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "goods-receipts"
+          ]
+        },
+        "description": "Goods receipts. Allowed: warehouse / procurement / finance. Errors: 403."
+      }
+    },
+    {
+      "name": "POST /goods-receipts",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/goods-receipts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "goods-receipts"
+          ]
+        },
+        "description": "Receive goods against a PO. Duplicate delivery notes are refused; over-receipt beyond tolerance is refused. Needs an Idempotency-Key. Allowed: warehouse. Errors: 409 DUPLICATE_RECEIPT, 422 OVER_RECEIPT.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"poId\": \"<po id>\",\n  \"deliveryNote\": \"DN-1001\",\n  \"warehouseId\": \"<warehouse id>\",\n  \"lines\": [\n    {\n      \"poLineId\": \"<line id>\",\n      \"qty\": 50,\n      \"unit\": \"kg\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /stock",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/stock",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stock"
+          ]
+        },
+        "description": "On hand, reserved and available per item and warehouse. Allowed: inventory roles. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /stock/ledger",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/stock/ledger",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stock",
+            "ledger"
+          ]
+        },
+        "description": "Append-only movement ledger (?itemId&warehouseId&beforeId). Allowed: inventory roles. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /stock/reconcile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/stock/reconcile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stock",
+            "reconcile"
+          ]
+        },
+        "description": "Compare balances with the ledger sum; lists mismatches. Allowed: inventory roles. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /batches",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/batches",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "batches"
+          ]
+        },
+        "description": "Batches (?status&itemId). Allowed: quality / warehouse / planner / finance. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /batches/{id}/trace",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/batches/{id}/trace",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "batches",
+            ":id",
+            "trace"
+          ]
+        },
+        "description": "Two-way traceability: supplier receipt, work orders consumed in, dispatches out. Allowed: quality / finance. Errors: 404."
+      }
+    },
+    {
+      "name": "POST /batches/{id}/hold",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/batches/{id}/hold",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "batches",
+            ":id",
+            "hold"
+          ]
+        },
+        "description": "Hold a released batch (reason required). Allowed: quality. Errors: 409 INVALID_TRANSITION.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Customer complaint\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /batches/{id}/release",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/batches/{id}/release",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "batches",
+            ":id",
+            "release"
+          ]
+        },
+        "description": "Release a held batch. Allowed: quality. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /batches/{id}/reject",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/batches/{id}/reject",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "batches",
+            ":id",
+            "reject"
+          ]
+        },
+        "description": "Reject a held batch (reason required). Allowed: quality. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Failed re-test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /stock-adjustments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/stock-adjustments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stock-adjustments"
+          ]
+        },
+        "description": "Adjustments. Allowed: warehouse / finance. Errors: 403."
+      }
+    },
+    {
+      "name": "POST /stock-adjustments",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/stock-adjustments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stock-adjustments"
+          ]
+        },
+        "description": "Request an adjustment; small ones apply at once, large ones wait for finance. Allowed: warehouse. Errors: 422.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"itemId\": \"<item id>\",\n  \"warehouseId\": \"<warehouse id>\",\n  \"batchId\": \"<batch id>\",\n  \"qtyDelta\": -2,\n  \"reason\": \"Damaged in handling\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /stock-adjustments/{id}/approve",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/stock-adjustments/{id}/approve",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stock-adjustments",
+            ":id",
+            "approve"
+          ]
+        },
+        "description": "Approve (never your own request); stock is re-checked. Allowed: finance. Errors: 403 SELF_APPROVAL, 409 INSUFFICIENT_STOCK.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /stock-adjustments/{id}/reject",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/stock-adjustments/{id}/reject",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stock-adjustments",
+            ":id",
+            "reject"
+          ]
+        },
+        "description": "Reject an adjustment. Allowed: finance. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /boms",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boms",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "boms"
+          ]
+        },
+        "description": "Bills of material. Allowed: planner / others read. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /boms/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boms/{id}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "boms",
+            ":id"
+          ]
+        },
+        "description": "BOM with lines. Allowed: planner. Errors: 404."
+      }
+    },
+    {
+      "name": "GET /boms/{id}/requirements",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boms/{id}/requirements",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "boms",
+            ":id",
+            "requirements"
+          ]
+        },
+        "description": "Component requirements for a quantity (?qty), scrap included, rounded up. Allowed: planner. Errors: 404."
+      }
+    },
+    {
+      "name": "POST /boms",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boms",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "boms"
+          ]
+        },
+        "description": "Draft a BOM. Allowed: planner. Errors: 422.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"itemId\": \"<item id>\",\n  \"outputQty\": 1,\n  \"lines\": [\n    {\n      \"componentId\": \"<item id>\",\n      \"qty\": 2,\n      \"unit\": \"kg\",\n      \"scrapPct\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /boms/{id}/validate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boms/{id}/validate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "boms",
+            ":id",
+            "validate"
+          ]
+        },
+        "description": "Validate: no cycles, units compatible, components exist. Allowed: planner. Errors: 422 BOM_INVALID.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /boms/{id}/activate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boms/{id}/activate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "boms",
+            ":id",
+            "activate"
+          ]
+        },
+        "description": "Activate (one active BOM per item). Allowed: planner. Errors: 422 BOM_INVALID.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /work-orders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/work-orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "work-orders"
+          ]
+        },
+        "description": "Work orders (?status). Allowed: planner / warehouse / quality / finance. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /work-orders/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/work-orders/{id}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "work-orders",
+            ":id"
+          ]
+        },
+        "description": "Work order with reservations and consumption. Allowed: planner. Errors: 404."
+      }
+    },
+    {
+      "name": "POST /work-orders",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/work-orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "work-orders"
+          ]
+        },
+        "description": "Create a planned work order (freezes the BOM). Needs an Idempotency-Key. Allowed: planner. Errors: 422 NO_ACTIVE_BOM.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"itemId\": \"<item id>\",\n  \"qty\": 10,\n  \"warehouseId\": \"<warehouse id>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /work-orders/{id}/release",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/work-orders/{id}/release",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "work-orders",
+            ":id",
+            "release"
+          ]
+        },
+        "description": "Reserve ALL materials or none; competing orders cannot over-allocate. Allowed: planner. Errors: 409 INSUFFICIENT_STOCK.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /work-orders/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/work-orders/{id}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "work-orders",
+            ":id",
+            "cancel"
+          ]
+        },
+        "description": "Cancel from planned or released; reservations are returned. Allowed: planner. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /work-orders/{id}/start",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/work-orders/{id}/start",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "work-orders",
+            ":id",
+            "start"
+          ]
+        },
+        "description": "Issue materials FIFO from the reservation. Allowed: planner / warehouse. Errors: 409 RESERVED_STOCK_UNAVAILABLE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /work-orders/{id}/complete",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/work-orders/{id}/complete",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "work-orders",
+            ":id",
+            "complete"
+          ]
+        },
+        "description": "Receive the output into quarantine and open a final inspection. Allowed: planner / warehouse. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"outputQty\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /inspections",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/inspections",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "inspections"
+          ]
+        },
+        "description": "Inspections (?status). Allowed: quality / others read. Errors: 403."
+      }
+    },
+    {
+      "name": "POST /inspections/{id}/decision",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/inspections/{id}/decision",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "inspections",
+            ":id",
+            "decision"
+          ]
+        },
+        "description": "Pass releases the batch; fail rejects it. Allowed: quality. Errors: 409 ALREADY_DECIDED.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"result\": \"passed\",\n  \"notes\": \"Within tolerance\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /dispatches",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dispatches",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dispatches"
+          ]
+        },
+        "description": "Dispatches. Allowed: warehouse / planner / finance / procurement. Errors: 403."
+      }
+    },
+    {
+      "name": "GET /dispatches/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dispatches/{id}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dispatches",
+            ":id"
+          ]
+        },
+        "description": "Dispatch with allocations and batches. Allowed: warehouse. Errors: 404."
+      }
+    },
+    {
+      "name": "POST /dispatches",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dispatches",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dispatches"
+          ]
+        },
+        "description": "Create a draft dispatch. Needs an Idempotency-Key. Allowed: warehouse. Errors: 422.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": \"Globex\",\n  \"warehouseId\": \"<warehouse id>\",\n  \"lines\": [\n    {\n      \"itemId\": \"<item id>\",\n      \"qty\": 5\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /dispatches/{id}/ready",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dispatches/{id}/ready",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dispatches",
+            ":id",
+            "ready"
+          ]
+        },
+        "description": "Check released stock and mark ready. Allowed: warehouse. Errors: 409 INSUFFICIENT_STOCK.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /dispatches/{id}/ship",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dispatches/{id}/ship",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dispatches",
+            ":id",
+            "ship"
+          ]
+        },
+        "description": "Ship FIFO, post the ledger, queue the carrier booking (retried if the carrier is down). Allowed: warehouse. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /dispatches/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dispatches/{id}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dispatches",
+            ":id",
+            "cancel"
+          ]
+        },
+        "description": "Cancel before shipping. Allowed: warehouse. Errors: 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /planning/mrp",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/planning/mrp",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "planning",
+            "mrp"
+          ]
+        },
+        "description": "Run MRP via the Python planner: shortages with explanations, suggestions, assumptions. Allowed: planner / finance. Errors: 503 SERVICE_UNAVAILABLE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"horizonDays\": 14,\n  \"capacityUnitsPerDay\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /analytics/overview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/analytics/overview",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "analytics",
+            "overview"
+          ]
+        },
+        "description": "KPIs plus supplier performance, ageing, yield, fulfilment, downtime. Allowed: planner / procurement / finance. Errors: 403."
+      }
+    },
+    {
+      "name": "POST /downtime",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/downtime",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "downtime"
+          ]
+        },
+        "description": "Record downtime for a work centre. Allowed: planner / warehouse. Errors: 422.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"workCenter\": \"Press-1\",\n  \"reason\": \"Tool change\",\n  \"minutes\": 25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /scan",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/scan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "scan"
+          ]
+        },
+        "description": "Resolve ITEM:, BATCH:, WH: or WO: codes. Allowed: warehouse / quality / planner. Errors: 422 BAD_CODE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"ITEM:STEEL-ROD\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

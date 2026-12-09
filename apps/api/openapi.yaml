@@ -1,0 +1,753 @@
+openapi: 3.0.3
+info:
+  title: SupplySphere API
+  version: 1.0.0
+  description: Suppliers, purchase orders, goods receipt, stock ledger, BOMs, work orders, reservations, quality, dispatch, MRP and analytics (synthetic data; supplier and carrier integrations are sandboxes)
+servers:
+  - url: http://localhost:4800/api/v1
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: object, properties: { code: {type: string}, message: {type: string}, requestId: {type: string}, fields: {type: object} } }
+security: [ { bearer: [] } ]
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: "Sign in (finance officers get an MFA challenge)"
+      description: "Allowed: anyone. Notable errors: 401."
+      security: []
+      requestBody:
+        content:
+          application/json:
+            example: {"email": "proc1@supplysphere.test", "password": "Password123!"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /me:
+    get:
+      tags: [Auth]
+      summary: "Current user"
+      description: "Allowed: any signed-in user. Notable errors: 401."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /audit:
+    get:
+      tags: [Audit]
+      summary: "Audit trail (?entityType)"
+      description: "Allowed: finance. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /jobs/{name}/run:
+    post:
+      tags: [Jobs]
+      summary: "Run low-stock-scan, release-orphan-reservations or retry-shipments now"
+      description: "Allowed: finance. Notable errors: 403."
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /warehouses:
+    get:
+      tags: [Master data]
+      summary: "Warehouses (operators see only their assigned ones)"
+      description: "Allowed: any signed-in user. Notable errors: 401."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /units:
+    get:
+      tags: [Master data]
+      summary: "Units with dimension and factor"
+      description: "Allowed: any signed-in user. Notable errors: 401."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /units/convert:
+    get:
+      tags: [Master data]
+      summary: "Convert a quantity (?qty&from&to). Mass to volume is refused"
+      description: "Allowed: any signed-in user. Notable errors: 422 UNIT_MISMATCH."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /suppliers:
+    get:
+      tags: [Suppliers]
+      summary: "Suppliers (?q)"
+      description: "Allowed: internal roles. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      tags: [Suppliers]
+      summary: "Create a supplier"
+      description: "Allowed: procurement. Notable errors: 409 DUPLICATE."
+      requestBody:
+        content:
+          application/json:
+            example: {"code": "NEWCO", "name": "NewCo Ltd", "email": "orders@newco.test"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /suppliers/{id}/suspend:
+    post:
+      tags: [Suppliers]
+      summary: "Suspend a supplier (no new POs)"
+      description: "Allowed: procurement. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /suppliers/{id}/activate:
+    post:
+      tags: [Suppliers]
+      summary: "Re-activate a supplier"
+      description: "Allowed: procurement. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /items:
+    get:
+      tags: [Items]
+      summary: "Items with released stock (?q&kind)"
+      description: "Allowed: internal roles. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      tags: [Items]
+      summary: "Create an item"
+      description: "Allowed: procurement. Notable errors: 409 DUPLICATE_SKU."
+      requestBody:
+        content:
+          application/json:
+            example: {"sku": "NUT-M8", "name": "Nut M8", "kind": "raw", "baseUnit": "pcs", "unitCost": 1.5}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /items/{id}:
+    get:
+      tags: [Items]
+      summary: "Item detail"
+      description: "Allowed: internal roles. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    patch:
+      tags: [Items]
+      summary: "Edit an item (unknown fields rejected)"
+      description: "Allowed: procurement. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {"reorderPoint": 100}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /imports/items:
+    post:
+      tags: [Import/export]
+      summary: "Import items from CSV text; all-or-nothing with per-row errors"
+      description: "Allowed: procurement. Notable errors: 422 IMPORT_ERRORS."
+      requestBody:
+        content:
+          application/json:
+            example: {"csv": "sku,name,kind,baseUnit,unitCost\\nNUT-M10,Nut M10,raw,pcs,2"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /exports/stock.csv:
+    get:
+      tags: [Import/export]
+      summary: "Stock as CSV (formula injection neutralised)"
+      description: "Allowed: inventory roles. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /purchase-orders:
+    get:
+      tags: [Purchasing]
+      summary: "Purchase orders (?status; suppliers see only their own)"
+      description: "Allowed: procurement / supplier / finance. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      tags: [Purchasing]
+      summary: "Create a draft PO. Needs an Idempotency-Key"
+      description: "Allowed: procurement. Notable errors: 422."
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 100 } }
+      requestBody:
+        content:
+          application/json:
+            example: {"supplierId": "<supplier id>", "lines": [{"itemId": "<item id>", "qty": 100, "unit": "kg", "unitPrice": 12}]}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /purchase-orders/{id}:
+    get:
+      tags: [Purchasing]
+      summary: "PO with lines and receipts (foreign POs are 404)"
+      description: "Allowed: procurement / supplier. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /purchase-orders/{id}/submit:
+    post:
+      tags: [Purchasing]
+      summary: "Submit for approval"
+      description: "Allowed: procurement. Notable errors: 409 INVALID_TRANSITION."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /purchase-orders/{id}/approve:
+    post:
+      tags: [Purchasing]
+      summary: "Approve. Totals above the limit need finance"
+      description: "Allowed: procurement / finance. Notable errors: 403 APPROVAL_LIMIT_EXCEEDED."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /purchase-orders/{id}/cancel:
+    post:
+      tags: [Purchasing]
+      summary: "Cancel (not after receipts)"
+      description: "Allowed: procurement. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /purchase-orders/{id}/close:
+    post:
+      tags: [Purchasing]
+      summary: "Close a part-received PO"
+      description: "Allowed: procurement. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /purchase-orders/{id}/acknowledge:
+    post:
+      tags: [Purchasing]
+      summary: "Supplier acknowledges its own PO"
+      description: "Allowed: supplier. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {"supplierRef": "ACME-1042"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /purchase-orders/{id}/notify-supplier:
+    post:
+      tags: [Purchasing]
+      summary: "Re-send the supplier notification (idempotent)"
+      description: "Allowed: procurement. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /goods-receipts:
+    get:
+      tags: [Receiving]
+      summary: "Goods receipts"
+      description: "Allowed: warehouse / procurement / finance. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      tags: [Receiving]
+      summary: "Receive goods against a PO. Duplicate delivery notes are refused; over-receipt beyond tolerance is refused. Needs an Idempotency-Key"
+      description: "Allowed: warehouse. Notable errors: 409 DUPLICATE_RECEIPT, 422 OVER_RECEIPT."
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 100 } }
+      requestBody:
+        content:
+          application/json:
+            example: {"poId": "<po id>", "deliveryNote": "DN-1001", "warehouseId": "<warehouse id>", "lines": [{"poLineId": "<line id>", "qty": 50, "unit": "kg"}]}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /stock:
+    get:
+      tags: [Stock]
+      summary: "On hand, reserved and available per item and warehouse"
+      description: "Allowed: inventory roles. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /stock/ledger:
+    get:
+      tags: [Stock]
+      summary: "Append-only movement ledger (?itemId&warehouseId&beforeId)"
+      description: "Allowed: inventory roles. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /stock/reconcile:
+    get:
+      tags: [Stock]
+      summary: "Compare balances with the ledger sum; lists mismatches"
+      description: "Allowed: inventory roles. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /batches:
+    get:
+      tags: [Quality]
+      summary: "Batches (?status&itemId)"
+      description: "Allowed: quality / warehouse / planner / finance. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /batches/{id}/trace:
+    get:
+      tags: [Quality]
+      summary: "Two-way traceability: supplier receipt, work orders consumed in, dispatches out"
+      description: "Allowed: quality / finance. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /batches/{id}/hold:
+    post:
+      tags: [Quality]
+      summary: "Hold a released batch (reason required)"
+      description: "Allowed: quality. Notable errors: 409 INVALID_TRANSITION."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {"reason": "Customer complaint"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /batches/{id}/release:
+    post:
+      tags: [Quality]
+      summary: "Release a held batch"
+      description: "Allowed: quality. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /batches/{id}/reject:
+    post:
+      tags: [Quality]
+      summary: "Reject a held batch (reason required)"
+      description: "Allowed: quality. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {"reason": "Failed re-test"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /stock-adjustments:
+    get:
+      tags: [Stock]
+      summary: "Adjustments"
+      description: "Allowed: warehouse / finance. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      tags: [Stock]
+      summary: "Request an adjustment; small ones apply at once, large ones wait for finance"
+      description: "Allowed: warehouse. Notable errors: 422."
+      requestBody:
+        content:
+          application/json:
+            example: {"itemId": "<item id>", "warehouseId": "<warehouse id>", "batchId": "<batch id>", "qtyDelta": -2, "reason": "Damaged in handling"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /stock-adjustments/{id}/approve:
+    post:
+      tags: [Stock]
+      summary: "Approve (never your own request); stock is re-checked"
+      description: "Allowed: finance. Notable errors: 403 SELF_APPROVAL, 409 INSUFFICIENT_STOCK."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /stock-adjustments/{id}/reject:
+    post:
+      tags: [Stock]
+      summary: "Reject an adjustment"
+      description: "Allowed: finance. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /boms:
+    get:
+      tags: [Production]
+      summary: "Bills of material"
+      description: "Allowed: planner / others read. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      tags: [Production]
+      summary: "Draft a BOM"
+      description: "Allowed: planner. Notable errors: 422."
+      requestBody:
+        content:
+          application/json:
+            example: {"itemId": "<item id>", "outputQty": 1, "lines": [{"componentId": "<item id>", "qty": 2, "unit": "kg", "scrapPct": 1}]}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /boms/{id}:
+    get:
+      tags: [Production]
+      summary: "BOM with lines"
+      description: "Allowed: planner. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /boms/{id}/requirements:
+    get:
+      tags: [Production]
+      summary: "Component requirements for a quantity (?qty), scrap included, rounded up"
+      description: "Allowed: planner. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /boms/{id}/validate:
+    post:
+      tags: [Production]
+      summary: "Validate: no cycles, units compatible, components exist"
+      description: "Allowed: planner. Notable errors: 422 BOM_INVALID."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /boms/{id}/activate:
+    post:
+      tags: [Production]
+      summary: "Activate (one active BOM per item)"
+      description: "Allowed: planner. Notable errors: 422 BOM_INVALID."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /work-orders:
+    get:
+      tags: [Production]
+      summary: "Work orders (?status)"
+      description: "Allowed: planner / warehouse / quality / finance. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      tags: [Production]
+      summary: "Create a planned work order (freezes the BOM). Needs an Idempotency-Key"
+      description: "Allowed: planner. Notable errors: 422 NO_ACTIVE_BOM."
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 100 } }
+      requestBody:
+        content:
+          application/json:
+            example: {"itemId": "<item id>", "qty": 10, "warehouseId": "<warehouse id>"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /work-orders/{id}:
+    get:
+      tags: [Production]
+      summary: "Work order with reservations and consumption"
+      description: "Allowed: planner. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /work-orders/{id}/release:
+    post:
+      tags: [Production]
+      summary: "Reserve ALL materials or none; competing orders cannot over-allocate"
+      description: "Allowed: planner. Notable errors: 409 INSUFFICIENT_STOCK."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /work-orders/{id}/cancel:
+    post:
+      tags: [Production]
+      summary: "Cancel from planned or released; reservations are returned"
+      description: "Allowed: planner. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /work-orders/{id}/start:
+    post:
+      tags: [Production]
+      summary: "Issue materials FIFO from the reservation"
+      description: "Allowed: planner / warehouse. Notable errors: 409 RESERVED_STOCK_UNAVAILABLE."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /work-orders/{id}/complete:
+    post:
+      tags: [Production]
+      summary: "Receive the output into quarantine and open a final inspection"
+      description: "Allowed: planner / warehouse. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {"outputQty": 10}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /inspections:
+    get:
+      tags: [Quality]
+      summary: "Inspections (?status)"
+      description: "Allowed: quality / others read. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /inspections/{id}/decision:
+    post:
+      tags: [Quality]
+      summary: "Pass releases the batch; fail rejects it"
+      description: "Allowed: quality. Notable errors: 409 ALREADY_DECIDED."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {"result": "passed", "notes": "Within tolerance"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dispatches:
+    get:
+      tags: [Dispatch]
+      summary: "Dispatches"
+      description: "Allowed: warehouse / planner / finance / procurement. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    post:
+      tags: [Dispatch]
+      summary: "Create a draft dispatch. Needs an Idempotency-Key"
+      description: "Allowed: warehouse. Notable errors: 422."
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 100 } }
+      requestBody:
+        content:
+          application/json:
+            example: {"customer": "Globex", "warehouseId": "<warehouse id>", "lines": [{"itemId": "<item id>", "qty": 5}]}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dispatches/{id}:
+    get:
+      tags: [Dispatch]
+      summary: "Dispatch with allocations and batches"
+      description: "Allowed: warehouse. Notable errors: 404."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dispatches/{id}/ready:
+    post:
+      tags: [Dispatch]
+      summary: "Check released stock and mark ready"
+      description: "Allowed: warehouse. Notable errors: 409 INSUFFICIENT_STOCK."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dispatches/{id}/ship:
+    post:
+      tags: [Dispatch]
+      summary: "Ship FIFO, post the ledger, queue the carrier booking (retried if the carrier is down)"
+      description: "Allowed: warehouse. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /dispatches/{id}/cancel:
+    post:
+      tags: [Dispatch]
+      summary: "Cancel before shipping"
+      description: "Allowed: warehouse. Notable errors: 409."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            example: {}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /planning/mrp:
+    post:
+      tags: [Planning]
+      summary: "Run MRP via the Python planner: shortages with explanations, suggestions, assumptions"
+      description: "Allowed: planner / finance. Notable errors: 503 SERVICE_UNAVAILABLE."
+      requestBody:
+        content:
+          application/json:
+            example: {"horizonDays": 14, "capacityUnitsPerDay": 0}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /analytics/overview:
+    get:
+      tags: [Analytics]
+      summary: "KPIs plus supplier performance, ageing, yield, fulfilment, downtime"
+      description: "Allowed: planner / procurement / finance. Notable errors: 403."
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /downtime:
+    post:
+      tags: [Analytics]
+      summary: "Record downtime for a work centre"
+      description: "Allowed: planner / warehouse. Notable errors: 422."
+      requestBody:
+        content:
+          application/json:
+            example: {"workCenter": "Press-1", "reason": "Tool change", "minutes": 25}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /scan:
+    post:
+      tags: [Scan]
+      summary: "Resolve ITEM:, BATCH:, WH: or WO: codes"
+      description: "Allowed: warehouse / quality / planner. Notable errors: 422 BAD_CODE."
+      requestBody:
+        content:
+          application/json:
+            example: {"code": "ITEM:STEEL-ROD"}
+      responses:
+        '200': { description: OK }
+        '4XX': { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }

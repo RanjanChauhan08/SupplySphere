@@ -1,0 +1,15 @@
+# Incident runbook (A15)
+
+For each incident: **detect → contain → fix → verify → record.** Every fix goes through the API so it is audited and the ledger stays append-only; never edit `stock_balances` by hand.
+
+| Incident | Detect | Contain and fix | Verify |
+|---|---|---|---|
+| **Stock mismatch** | `GET /stock/reconcile` lists items where balance ≠ ledger sum; dashboard ledger check turns red | Stop the affected warehouse's moves, find the cause in `GET /stock/ledger?itemId=…` (duplicate, missed or failed post), correct with a **stock adjustment** (above the limit it needs finance). Never delete ledger rows. | Reconcile returns `consistent: true`; adjustment shows in the audit trail |
+| **Failed work order** | Work order stuck `released`/`in_progress`; `start` returns `RESERVED_STOCK_UNAVAILABLE` or `INSUFFICIENT_STOCK` | A held or rejected batch was reserved: quality releases the batch, or the planner cancels (reservations return) and re-releases from other stock. Nothing is half-issued, because start is all-or-nothing. Run the `release-orphan-reservations` job for reservations whose work order ended. | Work order starts; `reservations_total{outcome="insufficient"}` stops rising |
+| **Incorrect BOM** | Yield outside normal range on the dashboard; wrong consumption on `GET /work-orders/{id}` | Draft a corrected BOM version, validate, activate (the old one is archived). Open work orders keep their frozen BOM; cancel and recreate those not yet started. Completed orders are not rewritten: trace affected batches with `GET /batches/{id}/trace` and hold them if needed. | New work orders show the new requirements; affected batches held or cleared |
+| **Supplier delay** | Supplier performance (on-time %) drops; MRP marks purchase suggestions `late` | Procurement re-sends the notice (`notify-supplier`), asks the supplier to acknowledge, re-plans with MRP (new shortage dates), raises an alternative PO if needed. | MRP shortages covered; PO acknowledged |
+| **Duplicate receipt** | `409 DUPLICATE_RECEIPT` in logs, or two receipts with similar quantity | The system refuses a repeated delivery note per PO (serialised by the PO row lock) and over-receipt beyond tolerance (`OVER_RECEIPT`). If a wrong receipt did get through under a different note, reverse it with an adjustment (reason required), then reconcile. | Reconcile consistent; PO received quantity correct |
+| **Production queue backlog** | Queue depth and notification lag metrics rise; `shipments_pending` KPI stays above zero | Check `/ready` (Redis), restart the worker (graceful), run `retry-shipments` from the finance dashboard or `POST /jobs/retry-shipments/run`. A carrier outage is safe: stock is already correct and bookings retry idempotently (key `dsp-<id>`). Failed jobs are in `failed_jobs`. | Pending shipments reach zero; no duplicate bookings |
+
+## Drill record
+Run each scenario once in staging and record date, who ran it, time to detect and time to recover. Rehearsed in the test suite: duplicate receipts, concurrent reservations, hold after reservation, carrier outage and retry, mismatch detection.

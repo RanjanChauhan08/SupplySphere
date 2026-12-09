@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+.env
+__pycache__
+.pytest_cache
+tsconfig.tsbuildinfo
+next-env.d.ts
+storage
+*.rdb
+coverage

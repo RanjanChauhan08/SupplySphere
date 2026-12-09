@@ -1,0 +1,19 @@
+# Production overlay:  docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d
+# Differences from local: no database/redis ports on the host (private network only), restart policies, HTTPS proxy, real secrets from .env.
+services:
+  db:    { restart: unless-stopped, ports: !reset [] }   # restricted: reachable only on the private compose network
+  redis: { restart: unless-stopped, ports: !reset [] }
+  api:   { restart: unless-stopped, environment: { APP_ENV: production, SHOW_DEMO_ACCOUNTS: "false" } }
+  web:   { restart: unless-stopped, environment: { SHOW_DEMO_ACCOUNTS: "false" } }
+  worker: { restart: unless-stopped, deploy: { resources: { limits: { cpus: "1.0", memory: 512M } } } }
+  mrp:    { restart: unless-stopped, deploy: { resources: { limits: { cpus: "2.0", memory: 1G } } } }   # planning runs: their own CPU/memory ceiling, so a big MRP run cannot starve the API
+  ops:    { restart: unless-stopped }
+  providers: { restart: unless-stopped }
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data"]
+    depends_on: [web, api]
+volumes:
+  caddy_data: {}

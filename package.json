@@ -1,0 +1,12 @@
+{
+  "name": "supplysphere",
+  "private": true,
+  "description": "Convenience scripts. Each app keeps its own dependencies and lockfile.",
+  "scripts": {
+    "install:all": "npm --prefix apps/api ci && npm --prefix apps/web ci",
+    "typecheck": "npm --prefix apps/api run typecheck && npm --prefix apps/web run typecheck",
+    "test": "npm --prefix apps/api test && npm --prefix apps/web test",
+    "test:geo": "cd services/engine && python -m pytest -q",
+    "evals": "cd services/engine && python evals/run_evals.py"
+  }
+}

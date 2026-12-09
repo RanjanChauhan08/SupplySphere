@@ -1,0 +1,4 @@
+# Stock posting, reservations, approval limits and batch states need an owner's review (see docs/GIT.md).
+/apps/api/src/modules/supply/   @RanjanChauhan08
+/apps/api/src/db/migrations/    @RanjanChauhan08
+/services/engine/app/           @RanjanChauhan08

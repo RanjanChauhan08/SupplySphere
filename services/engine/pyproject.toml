@@ -1,0 +1,17 @@
+[project]
+name = "supplysphere-engine"
+version = "1.0.0"
+description = "SupplySphere media processing, recommendations/analytics and sandbox payment provider services"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP017", "B008", "E501"]  # line length is the formatter's job (ruff format)
